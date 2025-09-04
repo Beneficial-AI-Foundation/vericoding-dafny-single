@@ -15,6 +15,39 @@ method BinarySearch(a: array<int>, x: int) returns (index: int)
 // </vc-spec>
 // <vc-code>
 {
-  assume false;
+  if a.Length == 0 {
+    return -1;
+  }
+  
+  var low := 0;
+  var high := a.Length - 1;
+  
+  while low <= high
+    invariant 0 <= low <= a.Length
+    invariant -1 <= high < a.Length
+    invariant low <= high + 1
+    invariant forall i : int :: 0 <= i < low ==> a[i] < x
+    invariant forall i : int :: high < i < a.Length ==> a[i] > x
+    invariant sorted(a)
+    decreases high + 1 - low
+  {
+    var mid := low + (high - low) / 2;
+    
+    if a[mid] == x {
+      return mid;
+    } else if a[mid] < x {
+      if mid == a.Length - 1 {
+        return -1;
+      }
+      low := mid + 1;
+    } else {
+      if mid == 0 {
+        return -1;
+      }
+      high := mid - 1;
+    }
+  }
+  
+  return -1;
 }
 // </vc-code>
